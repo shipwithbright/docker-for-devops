@@ -1,0 +1,39 @@
+Node.js backend (Express, Fastify, Nest). Customize the ARGs; the rest rarely changes.
+
+
+# syntax=docker/dockerfile:1
+ARG NODE_VERSION=20
+
+# Production dependencies only, in their own stage so they cache well
+FROM node:${NODE_VERSION}-alpine AS deps
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+
+FROM node:${NODE_VERSION}-alpine AS runtime
+ENV NODE_ENV=production
+ARG PORT=3001
+ARG HEALTH_PATH=/api/health
+ENV PORT=${PORT} HEALTH_PATH=${HEALTH_PATH}
+WORKDIR /app
+
+COPY --from=deps --chown=node:node /app/node_modules ./node_modules
+COPY --chown=node:node . .
+
+# Never run as root inside the container
+USER node
+EXPOSE ${PORT}
+
+# Shell form on purpose: lets ${PORT} and ${HEALTH_PATH} expand at runtime
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
+  CMD wget -qO- "http://localhost:${PORT}${HEALTH_PATH}" || exit 1
+
+CMD ["node", "server.js"]
+
+
+  ## Customize
+
+  Situation	Change
+Different entry file	CMD ["node", "your-file.js"]
+TypeScript app	Add a build stage that runs npm run build, then copy dist into the runtime stage and set CMD ["node", "dist/index.js"]
+Native module build fails (e.g. bcrypt)	Use node:${NODE_VERSION}-slim instead of -alpine
