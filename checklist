@@ -1,0 +1,7 @@
+
+
+Copy the matching Dockerfile and .dockerignore into the app folder.
+Set NODE_VERSION, PORT, HEALTH_PATH and the CMD entry file.
+Confirm the app exposes a health endpoint, and add one if it doesn't.
+Build and run it: docker build -t myapp . && docker run --rm -p 3001:3001 myapp.
+Check that it runs as non-root: docker run --rm myapp id.
