@@ -1,2 +1,2 @@
 # docker-for-devops
-a cheat sheet for docker >> dockerfile templates, etc.
+my cheat sheet for docker >> dockerfile templates, etc.
